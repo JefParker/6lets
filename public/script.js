@@ -831,7 +831,7 @@ document.getElementById('close-stats-btn').addEventListener('click', () => {
 });
 
 const getShareText = () => {
-    const options = { month: 'short', day: '2-digit', year: 'numeric' };
+    const options = { month: 'short', day: 'numeric', year: 'numeric' };
     // Derive the date from the puzzle's game id (LA date) rather than the
     // device's local clock, so the shared date always matches the puzzle number.
     const gameIdParts = (gameId || '').split('-');
@@ -868,9 +868,14 @@ const getShareText = () => {
         emojiGrid += row + '\n';
     });
     
+    // As jeff-parker.com/6lets shares it: "6Lets · Nov 22, 2026 (#3573) 6️⃣",
+    // the solve time as the results card shows it (1:59; left out for a game
+    // with no time kept), the grid, then the link.
     const puzzleNum = getPuzzleNumber(gameId);
-    const puzzleLabel = puzzleNum === null ? dateString : `${dateString} (#${puzzleNum})`;
-    return `Six Letters\n${puzzleLabel}\n${emojiGrid}https://6lets.com/`;
+    const firstLine = `6Lets · ${dateString}` + (puzzleNum === null ? '' : ` (#${puzzleNum})`) + ' 6️⃣';
+    const finished = gameState === 'won' || gameState === 'lost';
+    const timeLine = finished && elapsedTimeMs > 0 ? formatTimeMs(elapsedTimeMs).replace(/^0(?=\d:)/, '') + '\n' : '';
+    return `${firstLine}\n${timeLine}${emojiGrid}https://6lets.com/`;
 };
 
 const copyToClipboard = (textToShare) => {
@@ -914,7 +919,7 @@ if (shareBtn) {
         if (navigator.share) {
             try {
                 await navigator.share({
-                    title: 'Six Letters',
+                    title: '6Lets',
                     text: textToShare
                 });
             } catch (e) {
