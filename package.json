@@ -1,7 +1,7 @@
 {
   "name": "6lets",
   "version": "1.0.0",
-  "description": "6Lets - a daily six-letter word puzzle (Cloudflare Pages + D1)",
+  "description": "6Lets - a daily six-letter word puzzle (Cloudflare Pages; its data is jeff-parker.com's)",
   "private": true,
   "scripts": {
     "dev": "wrangler pages dev",
@@ -9,13 +9,7 @@
     "//test-glob": "The pattern is QUOTED and explicit, not a bare `test/`. Since Node 22.6 the test runner reads positional arguments as glob patterns, so `test/` resolves to one file that does not exist and dies with MODULE_NOT_FOUND before running anything. Quoting stops the shell expanding it first, so Node does the globbing. Naming *.test.mjs also keeps test/helpers/*.mjs out of the run — Node's default discovery treats every file under a test/ directory as a test file, which would load the helpers as empty suites.",
     "test": "node --test --experimental-sqlite \"test/**/*.test.mjs\"",
     "deploy": "wrangler pages deploy",
-    "db:schema": "wrangler d1 execute sixlets-db --file=schema.sql",
-    "db:reset": "wrangler d1 execute sixlets-db --file=reset.sql",
-    "//db:migrate": "Goes through tools/migrate.sh rather than `wrangler d1 execute --file` — the header of tools/migrate.sh explains why --file is unusable on this account.",
-    "db:migrate:preview": "bash tools/migrate.sh migrations/0*.sql --remote --preview",
-    "db:migrate": "bash tools/migrate.sh migrations/0*.sql --remote",
-    "//deploy:safe": "Migrations before the deploy, chained with && — new code selects columns that do not exist yet, so a deploy that outruns its schema 500s on every affected route while the static pages render perfectly. The reverse order is safe.",
-    "deploy:safe": "npm run db:migrate && wrangler pages deploy"
+    "//db": "No database scripts: 6lets.com keeps no data since November 2026 (wrangler.toml, lib/upstream.js). jeff-parker.com's stepwords-db holds 6Lets' tables now; its repository's db/sixlets.sql and tools/sixlets-move.py are where they're changed."
   },
   "keywords": [],
   "author": "",

@@ -2,33 +2,25 @@ name = "sixlets-pwa"
 pages_build_output_dir = "public"
 compatibility_date = "2024-03-20"
 
-[[d1_databases]]
-binding = "DB" # i.e. available in your Worker on env.DB
-database_name = "sixlets-db"
-database_id = "7f51424d-8f1b-4ee1-a5d1-c79ce6f41a9e"
-# Only consulted by `wrangler pages dev` and `wrangler d1 execute --preview`.
-# It does NOT bind preview deployments — see the block below.
-preview_database_id = "5da8b71d-93bf-439f-a474-17d53a4a4789"
+# No database. jeff-parker.com owns 6Lets' data (its stepwords-db, tables
+# sixlets_*), and functions/api/ pass every request on to its /api/6lets/*
+# (lib/upstream.js). Secret, on this project and on jeff-parker's, the same
+# value on both:
+#   wrangler pages secret put SIXLETS_PROXY_SECRET --project-name sixlets-pwa
+# It lets jeff-parker.com believe the leaderboard tag sent with each request.
+#
+# The old database, sixlets-db (7f51424d-8f1b-4ee1-a5d1-c79ce6f41a9e), and its
+# preview copy (5da8b71d-93bf-439f-a474-17d53a4a4789) are no longer bound and
+# are kept, unchanged, as a backup of how things stood at the move (November
+# 2026). schema.sql, migrations/ and the database scripts in tools/ describe
+# them; with no database_name here, tools/lib.sh's db_name finds none and those
+# scripts stop before touching anything.
+[vars]
+JP_ORIGIN = "https://jeff-parker.com"
 
-# Preview deployments do not inherit the binding above.
-#
-# For Pages, the top-level configuration IS the production environment. A branch
-# deployment reads [env.preview], and with no such section it falls back to the
-# production binding — so every preview deploy was reading and writing live
-# player data, which is exactly what the "Preview and production D1 split" entry
-# in CODE_REVIEW.md believed it had stopped. Setting `preview_database_id` alone
-# was not enough; that key only reaches `wrangler pages dev` and
-# `wrangler d1 execute --preview`.
-#
-# Found 2026-08-06: a --branch=passkeys-preview deployment answered /api/words
-# with 200 (DailyWords exists in both databases, so nothing looked wrong) while
-# every /api/dashboard route returned 500, because it was reading production,
-# where the Admin* tables had not been migrated yet. The symptom was a missing
-# table; the cause was the wrong database.
-#
-# Environments do not inherit in Wrangler config, so the binding is repeated in
-# full here rather than overriding one key.
-[[env.preview.d1_databases]]
-binding = "DB"
-database_name = "sixlets-db"
-database_id = "5da8b71d-93bf-439f-a474-17d53a4a4789"
+# Environments don't inherit in Wrangler config, so preview deployments get
+# the same line. They read and write the live data on jeff-parker.com, as
+# jeff-parker.com's own preview deployments do; point this at a jeff-parker
+# preview URL to keep a test away from it.
+[env.preview.vars]
+JP_ORIGIN = "https://jeff-parker.com"

@@ -1,5 +1,14 @@
 # migrations/
 
+> **Retired, November 2026.** 6lets.com keeps no database now: jeff-parker.com
+> owns 6Lets' data (stepwords-db, tables `sixlets_*`, its `db/sixlets.sql`),
+> and `functions/api/` pass every request on to its `/api/6lets/*`
+> (`lib/upstream.js`). These files describe `sixlets-db`, kept unchanged as a
+> backup of how things stood at the move. Change 6Lets' tables in the
+> jeff-parker.com repository, not here. (The answer pool that
+> `tools/regenerate-words.py --emit-pool` makes goes into `sixlets_answer_pool`
+> there now.)
+
 Forward-only, numbered SQL. Apply in filename order; never edit a file that has
 already been applied to production — add a new one.
 
