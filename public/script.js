@@ -1740,6 +1740,17 @@ document.getElementById('close-settings-btn').addEventListener('click', () => {
     document.getElementById('modal-overlay').classList.add('hidden');
 });
 
+// "Bring my history": jeff-parker.com's Player profile opens with this Player ID filled in, and moves the
+// games after a tap there (its /api/6lets/link). The ID goes in the address's #part, which no server sees.
+// Games played here afterwards start a new history under this ID; bringing it again moves those too.
+(function () {
+    const button = document.getElementById('bring-history-btn');
+    if (!button) return;
+    button.addEventListener('click', () => {
+        window.location.href = 'https://jeff-parker.com/games/#bring6lets=' + encodeURIComponent(getUserUUID());
+    });
+}());
+
 document.getElementById('copy-uuid-btn').addEventListener('click', () => {
     const uuidInput = document.getElementById('uuid-input');
     
