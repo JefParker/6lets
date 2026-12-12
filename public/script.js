@@ -523,9 +523,11 @@ function checkWinCondition() {
 
 function finishGame() {
     if (startTime !== null) {
-        elapsedTimeMs += (Date.now() - startTime);
+        elapsedTimeMs += Math.max(0, Date.now() - startTime);
         startTime = null; // stop timer
     }
+    // The server takes 0 to 24 hours; a game left open longer is sent as a day.
+    elapsedTimeMs = Math.min(24 * 3600e3, Math.max(0, Math.round(elapsedTimeMs)));
     
     const result = {
         user_uuid: getUserUUID(),
@@ -1148,42 +1150,21 @@ function loadState() {
         gameState = savedState.gameState || 'playing';
         elapsedTimeMs = savedState.elapsedTimeMs || 0;
 
-        // Never resume a persisted startTime. If the browser was force-killed
-        // (or backgrounded in a way that never fired visibilitychange), it can
-        // be hours or days old, and finishGame() would add that entire absence
-        // to the player's time. Only the segment we can actually verify — from
-        // the start marker to the last save — is banked; the clock then
-        // restarts on the next keystroke.
-        const savedStart = savedState.startTime || null;
-        const lastSaved = savedState.lastSaved || 0;
-        if (savedStart !== null && lastSaved > savedStart) {
-            elapsedTimeMs += (lastSaved - savedStart);
-        }
-        startTime = null;
+        // Once the first letter is typed the clock runs until the game ends,
+        // whatever happens meanwhile: leaving the page, closing it, a reload.
+        // A board saved while paused (before the clock stopped pausing)
+        // counts again from now.
+        const savedStart = Number(savedState.startTime) || null;
+        const begun = elapsedTimeMs > 0 || guesses.length > 0 || currentGuess.length > 0;
+        startTime = gameState !== 'playing' ? null
+            : savedStart !== null ? savedStart
+            : begun ? Date.now() : null;
+        if (gameState === 'playing' && startTime !== savedStart) saveState();
     }
 
     reconcileStreak(getPuzzleNumber(gameId));
 }
 
-// Pause the timer whenever the page goes away. `pagehide` covers the cases
-// visibilitychange misses — notably iOS Safari tab teardown and bfcache entry.
-function pauseTimer() {
-    if (gameState !== 'playing') return;
-    if (startTime === null) return;
-    elapsedTimeMs += (Date.now() - startTime);
-    startTime = null;
-    saveState();
-}
-
-document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') {
-        pauseTimer();
-    }
-    // We do not resume startTime on 'visible'. We wait for the next keystroke
-    // as per requirements.
-});
-
-window.addEventListener('pagehide', pauseTimer);
 
 // Setup Physical Keyboard
 document.addEventListener('keydown', (e) => {
@@ -1602,6 +1583,7 @@ async function syncDown(force = false) {
                 if (stats.cloud_timeTakenMs) {
                     elapsedTimeMs = stats.cloud_timeTakenMs;
                 }
+                if (gameState !== 'playing') startTime = null;
                 saveState();
                 renderBoard();
                 setTimeout(handlePostGame, 1500);
