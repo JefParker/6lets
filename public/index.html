@@ -30,9 +30,22 @@
     <link rel="icon" type="image/png" sizes="192x192" href="img/6lets192.png">
     <link rel="icon" type="image/png" sizes="512x512" href="img/6lets512.png">
 
-    <link rel="stylesheet" href="style.css?v=47">
+    <link rel="stylesheet" href="style.css?v=48">
 </head>
 <body>
+    <!-- Shown first on every visit, over everything (script.js: the repair dialog). Players with games here
+         are offered Bring my history first: the same hand-over as Settings' button. -->
+    <div id="repair-overlay" class="repair" role="dialog" aria-modal="true" aria-labelledby="repair-title">
+        <div class="repair-card">
+            <h2 id="repair-title">6lets.com is undergoing repairs</h2>
+            <p>Please play 6Lets at our primary site, jeff-parker.com, in the meantime.</p>
+            <div id="repair-bring-box" hidden>
+                <button id="repair-bring-btn" class="repair-btn repair-btn--main" type="button">Bring my history and play there</button>
+                <p class="repair-note">Your games, streak and leaderboard places come with you.</p>
+            </div>
+            <a id="repair-go-btn" class="repair-btn repair-btn--main" href="https://jeff-parker.com/6lets/">Play at jeff-parker.com</a>
+        </div>
+    </div>
     <div id="game-container">
         <header>
             <div id="header-left" style="position: absolute; left: 16px; top: 0; bottom: 0; display: flex; align-items: center; gap: 16px;">
@@ -424,6 +437,6 @@
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
     <script src="dictionary.js"></script>
-    <script src="script.js?v=53"></script>
+    <script src="script.js?v=54"></script>
 </body>
 </html>

@@ -1171,6 +1171,9 @@ document.addEventListener('keydown', (e) => {
     // Ignore keypresses if the user is typing in an input field
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
     
+    // Nothing reaches the board under the repair dialog.
+    if (document.getElementById('repair-overlay')) return;
+
     // Ignore keypresses if any modal is open
     const modalOverlay = document.getElementById('modal-overlay');
     if (modalOverlay && !modalOverlay.classList.contains('hidden')) return;
@@ -1558,6 +1561,7 @@ async function syncDown(force = false) {
                 safeStorage.setItem('6lets_totalGuesses', totalGuessesFinished);
                 safeStorage.setItem('6lets_recentGames', JSON.stringify(recentGames));
             }
+            refreshRepairDialog();
 
             // The server has every result, so its streak is the real figure;
             // the ten-game record here can only put a floor under a stored one.
@@ -1983,6 +1987,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
     startGame().catch(e => console.warn('Initialization error:', e));
     registerWordRefresh();
+});
+
+// The repair dialog (index.html): 6lets.com sends players to jeff-parker.com/6lets/. A player with games
+// here is offered Bring my history first (Settings' hand-over: jeff-parker.com's Player profile, the ID in
+// the #part), then the plain link as "Just play…". Checked again once the server's copy of the stats is in.
+function refreshRepairDialog() {
+    const box = document.getElementById('repair-bring-box');
+    const go = document.getElementById('repair-go-btn');
+    if (!box || !go) return;
+    const hasHistory = completedGames + unfinishedGames > 0 || recentGames.length > 0;
+    box.hidden = !hasHistory;
+    go.textContent = hasHistory ? 'Just play at jeff-parker.com' : 'Play at jeff-parker.com';
+    go.classList.toggle('repair-btn--quiet', hasHistory);
+}
+document.addEventListener('DOMContentLoaded', () => {
+    refreshRepairDialog();
+    const bring = document.getElementById('repair-bring-btn');
+    if (bring) bring.addEventListener('click', () => {
+        window.location.href = 'https://jeff-parker.com/games/#bring6lets=' + encodeURIComponent(getUserUUID());
+    });
 });
 
 // === ADMIN DASHBOARD LOGIC ===

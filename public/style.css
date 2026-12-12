@@ -954,3 +954,54 @@ header {
 .flip-arrow:hover {
     opacity: 1;
 }
+
+/* The repair dialog: first thing on every visit, above everything (the toast is 1000). */
+.repair {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    background: rgba(0, 0, 0, 0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    box-sizing: border-box;
+}
+.repair.closed, .repair [hidden] { display: none; }
+.repair-card {
+    background: var(--modal-bg);
+    color: var(--modal-color);
+    border-radius: 8px;
+    padding: 24px 20px;
+    width: 100%;
+    max-width: 400px;
+    box-sizing: border-box;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.repair-card h2 { margin: 0; font-size: 1.5rem; }
+.repair-card p { margin: 0; font-size: 1.1rem; line-height: 1.4; }
+.repair-card .repair-note { font-size: 0.95rem; opacity: 0.8; margin-top: 6px; }
+.repair-btn {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: none;
+    font: inherit;
+    font-size: 1.1rem;
+    text-decoration: none;
+    cursor: pointer;
+    background: var(--key-bg-enter);
+    color: var(--key-color);
+}
+.repair-btn--main { font-weight: bold; }
+.repair-btn--quiet {
+    background: transparent;
+    color: inherit;
+    border: 1px solid currentColor;
+    font-weight: normal;
+}
