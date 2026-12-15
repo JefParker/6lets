@@ -52,6 +52,7 @@ let targetWordResolved = false;
 let gameState = 'playing'; // playing, won, lost
 let startTime = null;
 let elapsedTimeMs = 0;
+let savedAt = null;   // the loaded board's lastSaved
 // True while a submitted guess is mid flip-reveal; input is locked out.
 let isRevealing = false;
 
@@ -1159,6 +1160,9 @@ function loadState() {
         startTime = gameState !== 'playing' ? null
             : savedStart !== null ? savedStart
             : begun ? Date.now() : null;
+        // When this board was last saved: a game decided by its last guess
+        // ends its clock there, not when the page is next opened.
+        savedAt = Number(savedState.lastSaved) || null;
         if (gameState === 'playing' && startTime !== savedStart) saveState();
     }
 
@@ -1497,6 +1501,10 @@ function resolveInterruptedGame() {
 
     const lastGuess = guesses[guesses.length - 1];
     if (lastGuess === targetWord || guesses.length >= MAX_GUESSES) {
+        if (startTime !== null && savedAt !== null) {
+            elapsedTimeMs += Math.max(0, savedAt - startTime);
+            startTime = null;
+        }
         checkWinCondition();
         return gameState !== 'playing';
     }
